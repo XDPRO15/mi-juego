@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Juego Difícil</title>
+
+<style>
+body {
+    background-color: #111;
+    color: #00ffcc;
+    font-family: Arial;
+    text-align: center;
+}
+
+.container {
+    margin-top: 50px;
+}
+
+button {
+    background-color: #00ffcc;
+    border: none;
+    padding: 10px;
+    margin: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+input {
+    padding: 10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎮 Nivel Difícil</h1>
+
+<p>⏱️ Tiempo: <span id="tiempo">20</span></p>
+<p>❤️ Vidas: <span id="vidas">3</span></p>
+
+<input id="numero">
+
+<br><br>
+
+<button onclick="jugar()">Adivinar</button>
+<button onclick="reiniciar()">Reiniciar</button>
+
+<p id="resultado"></p>
+
+</div>
+
+<script>
+let numeroSecreto;
+let vidas;
+let tiempo;
+let intervalo;
+
+function iniciarJuego() {
+    numeroSecreto = Math.floor(Math.random() * 10) + 1;
+    vidas = 3;
+    tiempo = 20;
+
+    document.getElementById("vidas").innerHTML = vidas;
+    document.getElementById("tiempo").innerHTML = tiempo;
+
+    iniciarTiempo();
+}
+
+function iniciarTiempo() {
+    clearInterval(intervalo);
+    intervalo = setInterval(() => {
+        tiempo--;
+        document.getElementById("tiempo").innerHTML = tiempo;
+
+        if (tiempo <= 0) {
+            clearInterval(intervalo);
+            document.getElementById("resultado").innerHTML = "⏱️ Tiempo terminado 💀";
+        }
+    }, 1000);
+}
+
+function jugar() {
+    let intento = document.getElementById("numero").value;
+
+    if (tiempo <= 0 || vidas <= 0) return;
+
+    if (intento == numeroSecreto) {
+        document.getElementById("resultado").innerHTML = "🎉 ¡Ganaste!";
+    } else {
+        vidas--;
+        document.getElementById("vidas").innerHTML = vidas;
+
+        if (vidas <= 0) {
+            document.getElementById("resultado").innerHTML = "💀 Perdiste. Era " + numeroSecreto;
+        } else if (intento < numeroSecreto) {
+            document.getElementById("resultado").innerHTML = "📉 Muy bajo";
+        } else {
+            document.getElementById("resultado").innerHTML = "📈 Muy alto";
+        }
+    }
+}
+
+function reiniciar() {
+    clearInterval(intervalo);
+    iniciarJuego();
+    document.getElementById("resultado").innerHTML = "";
+    document.getElementById("numero").value = "";
+}
+
+iniciarJuego();
+</script>
+
+</body>
+</html>
