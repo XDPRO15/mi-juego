@@ -1,91 +1,142 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Juego Pro</title>
+<title>Duck Hunter Retro</title>
 
 <style>
 body {
-    background-color: black;
+    background: black;
     color: #00ffcc;
+    font-family: monospace;
     text-align: center;
-    font-family: Arial;
 }
 
-#gameArea {
-    width: 300px;
-    height: 300px;
-    background-color: #111;
-    margin: 20px auto;
-    position: relative;
+#gameCanvas {
+    background: #111;
+    display: none;
+    margin: auto;
     border: 2px solid #00ffcc;
 }
 
-#target {
-    width: 40px;
-    height: 40px;
-    background-color: red;
-    position: absolute;
+button {
+    padding: 10px;
+    background: #00ffcc;
+    border: none;
     cursor: pointer;
 }
-</style>
 
+</style>
 </head>
 
 <body>
 
-<h1>🎮 Atrapa el Cuadrado</h1>
+<h1>🦆 DUCK HUNTER RETRO</h1>
 
-<p>⏱️ Tiempo: <span id="tiempo">15</span></p>
-<p>🏆 Puntos: <span id="puntos">0</span></p>
-
-<div id="gameArea">
-    <div id="target" onclick="sumarPunto()"></div>
+<div id="menu">
+    <p>Usa ⬅️ ➡️ para moverte</p>
+    <p>Presiona ESPACIO para disparar</p>
+    <button onclick="iniciar()">JUGAR</button>
 </div>
 
-<button onclick="iniciar()">Iniciar</button>
+<canvas id="gameCanvas" width="500" height="300"></canvas>
 
 <script>
-let puntos = 0;
-let tiempo = 15;
-let intervalo;
-let movimiento;
+let canvas = document.getElementById("gameCanvas");
+let ctx = canvas.getContext("2d");
 
-function mover() {
-    let x = Math.random() * 260;
-    let y = Math.random() * 260;
+let jugador = { x: 200, y: 250, w: 20, h: 40 };
+let bala = null;
+let pato = { x: 0, y: 50, w: 30, h: 20, dir: 1 };
 
-    document.getElementById("target").style.left = x + "px";
-    document.getElementById("target").style.top = y + "px";
-}
+let teclas = {};
 
-function sumarPunto() {
-    puntos++;
-    document.getElementById("puntos").innerHTML = puntos;
-    mover();
-}
+document.addEventListener("keydown", e => teclas[e.key] = true);
+document.addEventListener("keyup", e => teclas[e.key] = false);
 
 function iniciar() {
-    puntos = 0;
-    tiempo = 15;
+    document.getElementById("menu").style.display = "none";
+    canvas.style.display = "block";
+    loop();
+}
 
-    document.getElementById("puntos").innerHTML = puntos;
-    document.getElementById("tiempo").innerHTML = tiempo;
+function dibujarJugador() {
+    ctx.fillStyle = "#00ffcc";
+    ctx.fillRect(jugador.x, jugador.y, jugador.w, jugador.h);
+}
 
-    mover();
+function dibujarPato() {
+    ctx.fillStyle = "yellow";
+    ctx.fillRect(pato.x, pato.y, pato.w, pato.h);
+}
 
-    clearInterval(intervalo);
-    intervalo = setInterval(() => {
-        tiempo--;
-        document.getElementById("tiempo").innerHTML = tiempo;
+function dibujarBala() {
+    if (bala) {
+        ctx.fillStyle = "red";
+        ctx.fillRect(bala.x, bala.y, 5, 10);
+    }
+}
 
-        if (tiempo <= 0) {
-            clearInterval(intervalo);
-            alert("💀 Tiempo terminado. Puntos: " + puntos);
-        }
-    }, 1000);
+function moverJugador() {
+    if (teclas["ArrowLeft"]) jugador.x -= 5;
+    if (teclas["ArrowRight"]) jugador.x += 5;
+}
 
-    clearInterval(movimiento);
-    movimiento = setInterval(mover, 800);
+function disparar() {
+    if (!bala) {
+        bala = {
+            x: jugador.x + 8,
+            y: jugador.y
+        };
+    }
+}
+
+function moverBala() {
+    if (bala) {
+        bala.y -= 7;
+        if (bala.y < 0) bala = null;
+    }
+}
+
+function moverPato() {
+    pato.x += pato.dir * 3;
+
+    if (pato.x > 470 || pato.x < 0) {
+        pato.dir *= -1;
+    }
+}
+
+function colision() {
+    if (bala &&
+        bala.x < pato.x + pato.w &&
+        bala.x + 5 > pato.x &&
+        bala.y < pato.y + pato.h &&
+        bala.y + 10 > pato.y
+    ) {
+        pato.x = Math.random() * 400;
+        pato.y = Math.random() * 100;
+        bala = null;
+    }
+}
+
+document.addEventListener("keydown", function(e) {
+    if (e.code === "Space") {
+        disparar();
+    }
+});
+
+function loop() {
+    ctx.clearRect(0, 0, 500, 300);
+
+    moverJugador();
+    moverBala();
+    moverPato();
+    colision();
+
+    dibujarJugador();
+    dibujarPato();
+    dibujarBala();
+
+    requestAnimationFrame(loop);
 }
 </script>
 
