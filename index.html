@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Duck Hunter Retro</title>
+<title>Duck Hunter PRO</title>
 
 <style>
 body {
@@ -29,15 +29,20 @@ button {
 
 <body>
 
-<h1>🦆 DUCK HUNTER RETRO</h1>
+<h1>🦆 DUCK HUNTER PRO</h1>
 
 <div id="menu">
     <p>Usa ⬅️ ➡️ para moverte</p>
-    <p>Presiona ESPACIO para disparar</p>
+    <p>ESPACIO para disparar</p>
     <button onclick="iniciar()">JUGAR</button>
 </div>
 
 <canvas id="gameCanvas" width="500" height="300"></canvas>
+
+<p id="info" style="display:none;">
+🏆 Puntos: <span id="puntos">0</span> |
+⏱️ Tiempo: <span id="tiempo">30</span>
+</p>
 
 <script>
 let canvas = document.getElementById("gameCanvas");
@@ -45,16 +50,39 @@ let ctx = canvas.getContext("2d");
 
 let jugador = { x: 200, y: 250, w: 20, h: 40 };
 let bala = null;
-let pato = { x: 0, y: 50, w: 30, h: 20, dir: 1 };
+let pato = { x: 0, y: 60, w: 30, h: 20, dir: 1 };
 
 let teclas = {};
+let puntos = 0;
+let tiempo = 30;
+let juegoActivo = false;
+let animacion = 0;
 
 document.addEventListener("keydown", e => teclas[e.key] = true);
 document.addEventListener("keyup", e => teclas[e.key] = false);
 
+document.addEventListener("keydown", function(e) {
+    if (e.code === "Space") disparar();
+});
+
 function iniciar() {
     document.getElementById("menu").style.display = "none";
+    document.getElementById("info").style.display = "block";
     canvas.style.display = "block";
+
+    juegoActivo = true;
+
+    let contador = setInterval(() => {
+        if (!juegoActivo) return;
+        tiempo--;
+        document.getElementById("tiempo").innerHTML = tiempo;
+
+        if (tiempo <= 0) {
+            juegoActivo = false;
+            alert("💀 Game Over | Puntos: " + puntos);
+        }
+    }, 1000);
+
     loop();
 }
 
@@ -64,8 +92,30 @@ function dibujarJugador() {
 }
 
 function dibujarPato() {
+    // animación alas
+    animacion++;
+
     ctx.fillStyle = "yellow";
-    ctx.fillRect(pato.x, pato.y, pato.w, pato.h);
+    ctx.fillRect(pato.x, pato.y, 30, 20);
+
+    // cabeza
+    ctx.fillRect(pato.x + 20, pato.y - 10, 15, 15);
+
+    // pico
+    ctx.fillStyle = "orange";
+    ctx.fillRect(pato.x + 35, pato.y - 5, 8, 5);
+
+    // ala animada
+    ctx.fillStyle = "yellow";
+    if (animacion % 20 < 10) {
+        ctx.fillRect(pato.x + 5, pato.y - 10, 10, 10);
+    } else {
+        ctx.fillRect(pato.x + 5, pato.y + 10, 10, 10);
+    }
+
+    // ojo
+    ctx.fillStyle = "black";
+    ctx.fillRect(pato.x + 28, pato.y - 5, 3, 3);
 }
 
 function dibujarBala() {
@@ -81,7 +131,7 @@ function moverJugador() {
 }
 
 function disparar() {
-    if (!bala) {
+    if (!bala && juegoActivo) {
         bala = {
             x: jugador.x + 8,
             y: jugador.y
@@ -111,19 +161,19 @@ function colision() {
         bala.y < pato.y + pato.h &&
         bala.y + 10 > pato.y
     ) {
+        puntos++;
+        document.getElementById("puntos").innerHTML = puntos;
+
         pato.x = Math.random() * 400;
         pato.y = Math.random() * 100;
+
         bala = null;
     }
 }
 
-document.addEventListener("keydown", function(e) {
-    if (e.code === "Space") {
-        disparar();
-    }
-});
-
 function loop() {
+    if (!juegoActivo) return;
+
     ctx.clearRect(0, 0, 500, 300);
 
     moverJugador();
